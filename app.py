@@ -14,12 +14,12 @@ st.set_page_config(
 
 @st.cache_data
 def load_data():
-    return pd.read_csv("data/clustered_customers.csv")
+    return pd.read_csv("clustered_customers.csv")
 
 @st.cache_resource
 def load_models():
-    model = joblib.load("models/kmeans_model.pkl")
-    scaler = joblib.load("models/scaler.pkl")
+    model = joblib.load("kmeans_model.pkl")
+    scaler = joblib.load("scaler.pkl")
     return model, scaler
 
 df = load_data()
@@ -29,6 +29,7 @@ st.title("👥 Customer Segmentation Dashboard")
 st.write("Analyze customer behaviour using K-Means Clustering.")
 
 st.sidebar.title("Navigation")
+
 page = st.sidebar.radio(
     "Select Page",
     ["Dashboard", "Customer Analysis", "Predict Customer Cluster"]
@@ -50,12 +51,20 @@ if page == "Dashboard":
     st.subheader("Cluster Distribution")
 
     fig, ax = plt.subplots()
-    sns.countplot(data=df, x="Cluster", hue="Cluster", palette="viridis", legend=False, ax=ax)
+    sns.countplot(
+        data=df,
+        x="Cluster",
+        hue="Cluster",
+        palette="viridis",
+        legend=False,
+        ax=ax
+    )
+
     st.pyplot(fig)
     plt.close(fig)
 
     st.subheader("Elbow Method")
-    st.image("models/elbow_method.png")
+    st.image("elbow_method.png")
 
 elif page == "Customer Analysis":
 
@@ -73,6 +82,7 @@ elif page == "Customer Analysis":
         ax=ax
     )
 
+    ax.set_title("Customer Segments")
     st.pyplot(fig)
     plt.close(fig)
 
@@ -88,9 +98,26 @@ elif page == "Predict Customer Cluster":
 
     st.header("Predict Customer Segment")
 
-    age = st.number_input("Customer Age", min_value=18, max_value=100, value=30)
-    income = st.number_input("Annual Income (k$)", min_value=1, max_value=200, value=50)
-    score = st.slider("Spending Score", 1, 100, 50)
+    age = st.number_input(
+        "Customer Age",
+        min_value=18,
+        max_value=100,
+        value=30
+    )
+
+    income = st.number_input(
+        "Annual Income (k$)",
+        min_value=1,
+        max_value=200,
+        value=50
+    )
+
+    score = st.slider(
+        "Spending Score",
+        min_value=1,
+        max_value=100,
+        value=50
+    )
 
     if st.button("Predict Cluster"):
 
@@ -102,6 +129,7 @@ elif page == "Predict Customer Cluster":
         st.success(f"Customer belongs to Cluster {cluster}")
 
         st.write("Customer Details")
+
         st.write({
             "Age": age,
             "Annual Income": income,
